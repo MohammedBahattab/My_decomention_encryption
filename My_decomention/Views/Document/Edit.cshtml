@@ -1,0 +1,133 @@
+﻿@model My_decomention.Models.Document
+
+@{
+    ViewData["Title"] = "تعديل الوثيقة";
+}
+
+<style>
+    .edit-wrapper {
+        max-width: 850px;
+        margin: -40px auto 60px;
+        position: relative;
+        z-index: 100;
+    }
+
+    .form-card {
+        border: none;
+        border-radius: 25px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #2c5364, #203a43);
+        color: white;
+        padding: 25px;
+        text-align: center;
+    }
+
+    .current-img-preview {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 15px;
+        margin-bottom: 10px;
+        border: 2px solid #eee;
+    }
+
+    .upload-btn-group {
+        display: flex;
+        gap: 5px;
+    }
+
+    .btn-save {
+        background: #2c5364;
+        color: white;
+        border-radius: 12px;
+        padding: 12px 40px;
+        font-weight: bold;
+    }
+</style>
+
+<div class="container edit-wrapper">
+    <div class="card form-card">
+        <div class="form-header">
+            <h3 class="fw-bold mb-0"><i class="bi bi-pencil-square ms-2"></i> تعديل بيانات الوثيقة</h3>
+        </div>
+
+        <div class="card-body p-4 p-lg-5">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="Title" class="form-label fw-bold">اسم الوثيقة</label>
+                        <input asp-for="Title" class="form-control form-control-lg" style="border-radius: 12px;" />
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="Type" class="form-label fw-bold">التصنيف</label>
+                        <select asp-for="Type" class="form-select form-select-lg" style="border-radius: 12px;">
+                            <option value="رسمية">رسمية</option>
+                            <option value="سفر">سفر</option>
+                            <option value="مركبات">مركبات</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-12 mb-4">
+                        <label asp-for="ExpiryDate" class="form-label fw-bold">تاريخ الانتهاء</label>
+                        <input asp-for="ExpiryDate" type="date" class="form-control form-control-lg" style="border-radius: 12px;" />
+                    </div>
+
+                    <div class="col-md-6 mb-4 text-center">
+                        <p class="fw-bold small mb-2">الصورة الأمامية الحالية</p>
+                        <img id="frontPreview" src="@Url.Action("DisplayImage", "Document", new { fileName = Model.FrontImage })" class="current-img-preview" />
+                        <div class="upload-btn-group">
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="document.getElementById('frontInp').click()">تغيير الصورة</button>
+                        </div>
+                        <input type="file" name="frontFile" id="frontInp" hidden accept="image/*" onchange="updatePreview(this, 'frontPreview')" />
+                    </div>
+
+                    <div class="col-md-6 mb-4 text-center">
+                        <p class="fw-bold small mb-2">الصورة الخلفية الحالية</p>
+                        @if (!string.IsNullOrEmpty(Model.BackImage))
+                        {
+                            <img id="backPreview" src="@Url.Action("DisplayImage", "Document", new { fileName = Model.BackImage })" class="current-img-preview" />
+                        }
+                        else
+                        {
+                            <div id="backPlaceholder" class="current-img-preview d-flex align-items-center justify-content-center bg-light text-muted">لا توجد صورة</div>
+                            <img id="backPreview" class="current-img-preview" style="display:none" />
+                        }
+                        <div class="upload-btn-group">
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="document.getElementById('backInp').click()">@(string.IsNullOrEmpty(Model.BackImage) ? "إضافة صورة" : "تغيير الصورة")</button>
+                        </div>
+                        <input type="file" name="backFile" id="backInp" hidden accept="image/*" onchange="updatePreview(this, 'backPreview', 'backPlaceholder')" />
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-5">
+                    <a asp-action="Index" class="btn btn-link text-muted text-decoration-none">إلغاء</a>
+                    <button type="submit" class="btn btn-save shadow">حفظ التعديلات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updatePreview(input, imgId, placeholderId) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(imgId).src = e.target.result;
+                    document.getElementById(imgId).style.display = 'block';
+                    if(placeholderId) document.getElementById(placeholderId).style.display = 'none';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

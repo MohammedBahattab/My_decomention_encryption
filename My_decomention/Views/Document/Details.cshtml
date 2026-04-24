@@ -1,0 +1,188 @@
+﻿@model My_decomention.Models.Document
+
+@{
+    ViewData["Title"] = "تفاصيل الوثيقة";
+}
+
+<style>
+    .details-wrapper {
+        max-width: 1000px;
+        margin: -40px auto 60px;
+        position: relative;
+        z-index: 100;
+    }
+
+    .details-card {
+        border: none;
+        border-radius: 25px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .details-header {
+        background: linear-gradient(135deg, #2c5364, #203a43);
+        color: white;
+        padding: 30px;
+    }
+
+    .doc-status-badge {
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(5px);
+        padding: 8px 15px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+    }
+
+    .image-container {
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        border: 1px solid #eee;
+        transition: 0.3s;
+        cursor: zoom-in;
+    }
+
+        .image-container:hover {
+            transform: scale(1.02);
+        }
+
+    .image-label {
+        background: #f8f9fa;
+        padding: 10px;
+        font-weight: bold;
+        color: #2c5364;
+        border-bottom: 1px solid #eee;
+    }
+
+    .info-table th {
+        background-color: #f8f9fa;
+        width: 30%;
+        color: #666;
+    }
+
+    .btn-action {
+        border-radius: 12px;
+        padding: 10px 25px;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+</style>
+
+<div class="container details-wrapper">
+    <div class="card details-card">
+        <div class="details-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">@Model.Title</h2>
+                <span class="doc-status-badge">
+                    <i class="bi bi-tag-fill me-1"></i> تصنيف: @Model.Type
+                </span>
+            </div>
+            <div class="text-md-end">
+                <p class="small mb-0 text-white-50">تاريخ الإضافة</p>
+                <h5 class="mb-0">@Model.CreatedAt?.ToString("yyyy/MM/dd")</h5>
+            </div>
+        </div>
+
+        <div class="card-body p-4 p-lg-5">
+            <div class="row g-4 mb-5">
+                <div class="@(string.IsNullOrEmpty(Model.BackImage) ? "col-12" : "col-md-6")">
+                    <div class="image-container">
+                        <div class="image-label text-center">الوجه الأمامي</div>
+                        <img src="@Url.Action("DisplayImage", "Document", new { fileName = Model.FrontImage })"
+                             class="img-fluid w-100"
+                             alt="الوجه الأمامي"
+                             onclick="window.open(this.src)" />
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.BackImage))
+                {
+                    <div class="col-md-6">
+                        <div class="image-container">
+                            <div class="image-label text-center">الوجه الخلفي</div>
+                            <img src="@Url.Action("DisplayImage", "Document", new { fileName = Model.BackImage })"
+                                 class="img-fluid w-100"
+                                 alt="الوجه الخلفي"
+                                 onclick="window.open(this.src)" />
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center text-primary">
+                        <i class="bi bi-info-circle-fill me-2"></i> بيانات الوثيقة
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered info-table">
+                            <tbody>
+                                <tr>
+                                    <th>حالة الصلاحية</th>
+                                    <td>
+                                        @if (Model.ExpiryDate.HasValue)
+                                        {
+                                            if (Model.ExpiryDate.Value < DateTime.Now)
+                                            {
+                                                <span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> منتهية</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> صالحة</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">غير محدد</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>تاريخ الانتهاء</th>
+                                    <td class="dir-ltr">@(Model.ExpiryDate?.ToString("yyyy / MM / dd") ?? "---")</td>
+                                </tr>
+                                <tr>
+                                    <th>معرف النظام (ID)</th>
+                                    <td>#@Model.Id</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-5 flex-wrap gap-3">
+                <a asp-action="Index" class="btn btn-light btn-action text-muted">
+                    <i class="bi bi-arrow-right"></i> العودة للرئيسية
+                </a>
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-action text-white">
+                        <i class="bi bi-pencil-square"></i> تعديل
+                    </a>
+                    <button class="btn btn-outline-danger btn-action" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="bi bi-trash"></i> حذف
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 15px;">
+            <div class="modal-body p-4 text-center">
+                <i class="bi bi-exclamation-circle text-danger display-4 mb-3 d-block"></i>
+                <h4 class="fw-bold">هل أنت متأكد؟</h4>
+                <p class="text-muted">لا يمكن التراجع عن حذف هذه الوثيقة بعد تأكيد العملية.</p>
+                <div class="d-flex gap-2 justify-content-center mt-4">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">إلغاء</button>
+                    <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-danger px-4">تأكيد الحذف</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

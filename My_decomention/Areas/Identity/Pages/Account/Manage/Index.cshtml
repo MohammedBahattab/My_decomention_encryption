@@ -1,0 +1,111 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "الملف الشخصي";
+    ViewData["ActivePage"] = ManageNavPages.Index;
+}
+
+<style>
+    /* حاوية البطاقة الشخصية */
+    .profile-card {
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        padding: 2.5rem;
+        border: 1px solid #eee;
+        margin-top: 20px;
+    }
+
+    /* رأس الصفحة */
+    .profile-header {
+        border-bottom: 2px solid #f8f9fa;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        color: #2c5364;
+    }
+
+    /* تحسين شكل الحقول */
+    .form-control-vault {
+        border-radius: 10px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        transition: all 0.3s;
+    }
+
+        .form-control-vault:focus {
+            border-color: #2c5364;
+            box-shadow: 0 0 8px rgba(44, 83, 100, 0.15);
+        }
+
+    /* تصميم الأيقونات الجانبية */
+    .input-group-text {
+        background-color: #f8f9fa;
+        color: #2c5364;
+        border: 1px solid #ddd;
+        border-radius: 0 10px 10px 0 !important; /* تتناسب مع RTL */
+    }
+
+    /* زر الحفظ */
+    .btn-update {
+        background-color: #2c5364;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: bold;
+        transition: 0.3s;
+        width: 100%;
+    }
+
+        .btn-update:hover {
+            background-color: #1e3a46;
+            color: white;
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <partial name="_StatusMessage" for="StatusMessage" />
+
+            <div class="profile-card">
+                <div class="profile-header text-center">
+                    <i class="bi bi-person-circle" style="font-size: 3rem;"></i>
+                    <h4 class="mt-2">تعديل بيانات الحساب</h4>
+                </div>
+
+                <form id="profile-form" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="Username" class="form-label fw-bold small">اسم المستخدم / البريد</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-at"></i></span>
+                            <input asp-for="Username" class="form-control form-control-vault" disabled />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Input.PhoneNumber" class="form-label fw-bold small">رقم الهاتف</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="Input.PhoneNumber" class="form-control form-control-vault" placeholder="أدخل رقم هاتفك" />
+                        </div>
+                        <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <button id="update-profile-button" type="submit" class="btn-update shadow-sm mt-2">
+                        <i class="bi bi-save2-fill ms-2"></i> حفظ التغييرات
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
